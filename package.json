@@ -1,0 +1,30 @@
+{
+  "name": "@gonzih/exam-prep-mcp",
+  "version": "0.1.0",
+  "description": "AI-powered exam preparation MCP server with FSRS spaced repetition",
+  "license": "MIT",
+  "author": "Gonzih",
+  "type": "module",
+  "bin": {
+    "exam-prep-mcp": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "better-sqlite3": "^9.4.3",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.8",
+    "@types/node": "^20.11.5",
+    "@types/uuid": "^9.0.7",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}

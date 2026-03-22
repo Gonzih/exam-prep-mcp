@@ -1,0 +1,83 @@
+# exam-prep-mcp
+
+> AI-powered exam preparation with FSRS-5 spaced repetition
+
+## Description
+
+exam-prep-mcp is a Model Context Protocol server for exam preparation. It implements the FSRS-5 (Free Spaced Repetition Scheduler) algorithm to optimally schedule practice card reviews, tracks student performance in a SQLite database, generates personalized study plans, runs mock exams, and produces readiness reports with grade estimates.
+
+## Tools
+
+### set_exam
+Configure exam preparation for a student profile.
+- profileId: string (required) - unique student identifier
+- examType: string (required) - one of the supported exam types
+- examDate: string (required) - YYYY-MM-DD format
+- currentLevel: "beginner" | "intermediate" | "advanced" (required)
+- Returns: studyPlan, topicsIdentified, daysRemaining, seededCards
+
+### get_daily_session
+Get today's practice questions via FSRS-scheduled card selection.
+- profileId: string (required)
+- Returns: questions array (cardId, subject, topic, question, type, choices), estimatedMinutes, focusAreas
+
+### answer_question
+Submit student answer, evaluate correctness, apply FSRS scheduling.
+- profileId: string (required)
+- cardId: string (required)
+- answer: string (required) - "A"/"B"/"C"/"D" for multiple choice, text for others
+- rating: 1|2|3|4 (optional) - 1=Again, 2=Hard, 3=Good, 4=Easy
+- Returns: correct (bool), correctAnswer, explanation, nextReview, intervalDays, weakAreaAlert
+
+### start_mock_exam
+Begin a full-length timed practice exam.
+- profileId: string (required)
+- Returns: sessionId, questions array, timeLimitMins, totalQuestions, instructions
+
+### submit_mock_exam
+Grade a completed mock exam and update performance data.
+- sessionId: string (required)
+- answers: Array<{cardId: string, answer: string}> (required)
+- Returns: score (0-100), correct, total, estimatedGrade, readinessScore, topicBreakdown, weakestTopics, recommendation
+
+### get_readiness
+Get comprehensive readiness report with score and grade estimate.
+- profileId: string (required)
+- Returns: score (0-100), strongTopics, weakTopics, coveragePercent, trend, recommendation, estimatedGrade
+
+### get_weak_areas
+Identify topics with accuracy below 60% needing focus.
+- profileId: string (required)
+- Returns: topics array (topic, subject, accuracy, attempts), suggestedFocus
+
+## Supported Exam Types
+
+AP_Biology, AP_Chemistry, AP_US_History, AP_World_History, AP_Physics, AP_Calculus, AP_Statistics, AP_English, AP_Economics, SAT_Math, SAT_Reading, SAT_Writing, MCAT, LSAT, GRE
+
+## Question Coverage
+
+- AP Biology: Cell Structure, DNA Replication, Transcription/Translation, Cell Division, Genetics, Evolution, Ecology, Photosynthesis, Cellular Respiration
+- AP Chemistry: Atomic Structure, Chemical Bonding, Stoichiometry, Gas Laws, Thermodynamics, Equilibrium, Acids/Bases, Electrochemistry
+- AP US History: Colonial Period, Revolution, Constitutional Convention, Civil War, Reconstruction, Progressive Era, WWI, WWII, Cold War, Civil Rights
+- SAT Math: Linear Equations, Systems, Quadratics, Percentages, Statistics, Geometry, Word Problems
+
+## Grade Estimates
+
+- AP exams: 1-5 scale (5=Extremely Well Qualified, 3=Qualified)
+- SAT Math: score ranges 400-800
+- MCAT: 472-528 scale
+- LSAT: 120-180 scale
+- GRE: 130-170 per section
+
+## Algorithm
+
+FSRS-5 parameters model memory with stability (S), difficulty (D), and retrievability R(t) = e^(-0.9t/S). Cards are scheduled at the interval where predicted retrievability equals 90%. New cards use initial stability based on rating (Again=0.41d, Hard=1.18d, Good=3.13d, Easy=15.47d).
+
+## Configuration
+
+Database: EXAM_PREP_DB environment variable, default ~/.exam-prep/study.sqlite
+
+## Installation
+
+npm install -g @gonzih/exam-prep-mcp
+or: npx @gonzih/exam-prep-mcp
